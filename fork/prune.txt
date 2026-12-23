@@ -1,0 +1,22 @@
+# Upstream paths this fork does not carry. One pattern per line; "dir/**" matches everything below dir.
+# scripts/sync_upstream.py applies this list to every upstream merge.
+README.ko.md
+CONTRIBUTING.md
+CHANGELOG.md
+SECURITY.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+.github/**
+profiles/**
+docs/*.ko.md
+docs/SHOWCASE_*
+docs/OPTIMAL_SETUP_GUIDE.md
+docs/COMMUNITY_BENCHMARKS.md
+docs/BENCHMARKS.md
+docs/MODELS.md
+docs/ARCH_FORK_GUIDE.md
+assets/qwen38fn_*
+assets/voltaxceed_*
+benchmarks/prompts/qwen38_flash_next/**
+benchmarks/prompts/deepseek_v41/**

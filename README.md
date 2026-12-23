@@ -30,6 +30,19 @@ The defaults select the `portable` pack and `120a-real`. `VX_ALLOW_UNSUPPORTED_C
 
 The command to start the server, with the memory settings this card needs, is in [the benchmark](docs/BENCHMARK_RTX5070TI.md#tuned-command).
 
+## Taking changes from upstream
+
+`scripts/sync_upstream.py` merges new VoltaXceed commits and drops everything listed in `fork/prune.txt`:
+
+```bash
+scripts/sync_upstream.py          # dry run: report only
+scripts/sync_upstream.py apply    # asks, then commits on a sync/ branch
+scripts/sync_upstream.py test     # builds and tests it in a sandbox without network
+scripts/sync_upstream.py push     # asks, then updates the fork branch and pushes it to origin
+```
+
+New files in folders this fork does not have stop `apply` until you add them to `fork/prune.txt` or accept them. `push` refuses anything that has not passed `test`. The tests do not measure speed or answer quality.
+
 ## Documentation
 
 - [Benchmark on the RTX 5070 Ti](docs/BENCHMARK_RTX5070TI.md)

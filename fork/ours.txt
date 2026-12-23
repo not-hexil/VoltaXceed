@@ -1,0 +1,4 @@
+# Files where this fork's version always wins. The sync report says when upstream changed one of them.
+README.md
+cmake/fork_default.cmake
+benchmarks/prompts/SHA256SUMS.txt
