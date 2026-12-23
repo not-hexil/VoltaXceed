@@ -7,10 +7,11 @@ The same text is kept in two places: `~/Projects/VoltaXceed/docs/BENCHMARK_RTX50
 ## Summary
 
 - **Speed:** the tuned setup decodes at 222 tok/s on average, 3.1x the live llama.cpp setup (71 tok/s). The tuned setup has 64K context and the live one 128K; at 128K with the same settings it is 2.8x.
-- **Quality:** no difference found in a 34-task gate (30/34 against 29/34). The gate ran with expert skipping on. With skipping off there is only a 20-task screen so far.
+- **Quality:** no loss found in a 34-task gate (30/34 against 29/34). The gate ran with expert skipping on. With skipping off there is only a 20-task screen so far.
 - **Lossy by default:** default mode skips low-weight experts and uses other approximations. Turning the skipping off costs about 13% and makes repeated greedy runs identical on 9/9 prompts.
 - **Main weaknesses on this machine:** VRAM is tight, an out-of-memory error leaves the server failing every request, and an 11.5 GB table must stay in the page cache.
-- **Status:** test setup only. It does not serve any live model.
+- **Coding test:** in `coder-mini` VoltaXceed passed fewer tasks than llama.cpp (6 and 7 against 9 of 12). The sample is too small to prove a difference.
+- **Status:** development of this fork is halted since 2026-12-23, while other engines are tested. It never served a live model.
 
 ## Test machine and software
 
@@ -90,50 +91,17 @@ Each coder task ran once, so a gap of one or two tasks is noise. The no-MTP colu
 | VoltaXceed, skipping on, three passes | 0.961-0.975 | 5/8, 6/8, 5/8 |
 | VoltaXceed, skipping off, one pass | 0.964 | 5/8 |
 
-**`coder-mini`, 12 coding tasks.** In progress: llama.cpp, original and tuned VoltaXceed, once at 128K and once at 64K. In this test "original" and "tuned" share the same context and differ only in expert skipping. Results will be added here.
+**`coder-mini`, 12 coding tasks.** Thinking on, temperature 1.0, 128K context, hidden tests decide, one attempt per task. "Original" has expert skipping on and "tuned" has it off; everything else is the same.
 
-## Tuning for this card
-
-One change at a time on top of skipping off at 128K (mean 197-200 tok/s, 105 expert misses per decode window).
-
-| Change | Mean tok/s | Misses per window | Verdict |
+| | llama.cpp | VoltaXceed original | VoltaXceed tuned |
 | --- | --- | --- | --- |
-| `--ctx 65536` | 222 | 62 | keep |
-| `--prefill-ws-mb 1600` | 190 | 122 | slower |
-| `ws_lend=1` | 199 | 105 | never lent any memory |
-| `cpus=1-6`, `VX_CPU_ISA=avx512vnni` | 197 | 104 | did not take effect: the log still shows 2 workers and AVX2 |
-| `--draft 4` | 195 | 79 | better on prose, worse on edits |
-| 64K with smaller VRAM margins | 222-223 | 56 | no gain, less free VRAM |
+| Passed, first run (16,384-token limit) | 8/12 | 4/12 | 5/12 |
+| Cut off at the limit | 4 | 7 | 5 |
+| **Passed, cut-off tasks rerun with a 32,768-token limit** | **9/12** | **7/12** | **6/12** |
+| First run: time, tokens | 1973 s, 137,844 | 828 s, 151,322 | 885 s, 151,938 |
+| First run: tokens per second of total time | 70 | 183 | 172 |
 
-About 7 of the 18 ms per decode window go to pulling missing experts over PCIe, so experts in VRAM are what limits speed. The CPU did no expert work in any run.
-
-## Memory
-
-| | |
-| --- | --- |
-| Experts in host RAM | about 21 GB, pinned |
-| Per-layer embedding (PLE) table | 11.5 GB, in the page cache, not pinned |
-| Free RAM left on this 48 GB machine | about 11 GB with a desktop running |
-| Lowest free VRAM in the stress test | 228 MiB (tuned setup) |
-
-The stress test used two prompts of 53-55K tokens, one of 19K, temperature 1.0 and a dropped connection. It passed at 64K. It is one short run, not a long soak.
-
-## Problems found, and what works
-
-1. **Out of memory with sampling on.** The automatic memory settings failed on the first request at temperature 1.0, and every later request failed too. Use `VX_S3="reserve_extra_mb=1200;grow=512"` and restart the server if it happens. The separator is `;`, not a comma.
-2. **PLE table evicted from the page cache.** Decode fell to 50-113 tok/s and a 13.7K-token prompt took 78 s. After loading, release the first GGUF file from the page cache and read the second one. Locking it in RAM needs a higher locked-memory limit than the 8 MB set here.
-3. **PCIe link asleep at start.** An idle card sits at Gen1 or Gen2, and the probe caches that slow value, which leads to a bad placement plan. Repeat `vx probe --remeasure` until it reads above 45 GB/s.
-4. **DFlash2 out of memory.** With the automatic margin the drafter failed and every answer was empty. Use `reserve_extra_mb=2300`.
-
-## Tuned command
-
-```bash
-VX_S3="reserve_extra_mb=1200;grow=512;tail_skip=-1;tail_depth=-1" \
-./build-sm120/vx serve <model>-00001-of-00002.gguf \
-  --host 127.0.0.1 --port 8092 --slots 1 --ctx 65536 --lang-guard off \
-  --mode default --no-relax --drafter @embedded \
-  --temperature 1.0 --top-p 0.95 --top-k 20 --min-p 0
-```
+In 15 of the 16 cut-off answers the model was still thinking and had not started its answer. Each rerun is a fresh attempt, which slightly favours the setups with more cut-offs. With one attempt per task at temperature 1.0, a gap of one or two tasks can be chance. Both VoltaXceed setups finished `cm-04` and `cm-09` and got them wrong, while llama.cpp passed both. This was not repeated, so it is a hint of lower accuracy and not proof. The planned 64K round was cancelled.
 
 All runs were made in a sandbox without network access. The scripts are in `~/Projects/llm-workspace/bench/vx/`, and the raw results in `~/Projects/VoltaXceed/build-sm120/run/`.
 

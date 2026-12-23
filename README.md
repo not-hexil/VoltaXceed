@@ -2,12 +2,15 @@
 
 A fork of [VoltaXceed](https://github.com/wjsghk7664/VoltaXceed) for one setup: **Qwen4-35B-A3B on a single RTX 5070 Ti 16 GB**, with the rest of the model in system RAM.
 
-The original engine targets Tesla V100 cards, several model families and multi-GPU servers. This fork removes what that one setup does not need and tunes what is left. It is work in progress, and the name may change.
+> **Development is halted until further notice (since 2026-12-23).** [Basalt](https://github.com/jesdga95/basalt) already has the Blackwell kernels this fork was going to write, and its users report higher speeds on the same card. We are testing it and other engines first, and will update this page when we know more. The code stays available as it is, and this version has not been built or tested on the RTX 5070 Ti.
+
+The original engine targets Tesla V100 cards, several model families and multi-GPU servers. This fork removes what that one setup does not need. The planned tuning for Blackwell was not started.
 
 ## Use another project if you have different hardware or models
 
 | You have | Go to |
 | --- | --- |
+| An RTX 50 series card and want an engine that is actively developed | [Basalt](https://github.com/jesdga95/basalt) |
 | Tesla V100 or Titan V, or several of them | [VoltaXceed](https://github.com/wjsghk7664/VoltaXceed) |
 | Any other NVIDIA card from Pascal to Blackwell, or another model | [CUDAXceed](https://github.com/wjsghk7664/CUDAXceed), the original all-architecture engine |
 
