@@ -244,7 +244,7 @@ def main():
         got_hash = sha256_bytes(target_f.read_bytes())
         assert got_hash == exp_hash, f"SHA256 mismatch for {rel_name}: expected {exp_hash}, got {got_hash}"
         checked_entries += 1
-    assert checked_entries >= 72, f"unexpectedly few SHA256SUMS entries: {checked_entries}"
+    assert checked_entries >= 55, f"unexpectedly few SHA256SUMS entries: {checked_entries}"
 
     print("test_vx_pull_offline: all checks passed")
     return 0

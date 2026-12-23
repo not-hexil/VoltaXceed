@@ -16,11 +16,8 @@
 *.bak
 /*.md
 !README.md
-!README.ko.md
-!CONTRIBUTING.md
+!CREDITS.md
 !THIRD_PARTY_NOTICES.md
-!CHANGELOG.md
-!SECURITY.md
 /*.png
 
 /bench_pcie/

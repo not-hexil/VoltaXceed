@@ -1,6 +1,6 @@
 # Inference Quality Tuning Guide (Preventing Foreign-Script Mixing & Coined Words)
 
-**English** · [한국어](QUALITY_GUIDE.ko.md) · [Optimal Setup Guide](OPTIMAL_SETUP_GUIDE.md) · [Precision Modes](PRECISION_MODES.md) · [Back to README](../README.md)
+**English** · [한국어](https://github.com/wjsghk7664/VoltaXceed/blob/main/docs/QUALITY_GUIDE.ko.md) · [Optimal Setup Guide](https://github.com/wjsghk7664/VoltaXceed/blob/main/docs/OPTIMAL_SETUP_GUIDE.md) · [Precision Modes](PRECISION_MODES.md) · [Back to README](../README.md)
 
 > **Purpose**: Practical serving and client-parameter guidelines for `248K` multilingual MoE models (`Qwen4-35B-A3B`, `Qwen3.8-Flash-Next`) via `vx serve` / `vx chat`.
 >
@@ -123,7 +123,7 @@ VX_DFLASH2_MODEL=./models/Qwen4-35B-A3B-EN-DFlash2-B16 \
 
 - **Pure-stock `4× V100 NVLink` A/B gains vs KO-DFlash2**:
   - `Qwen4-35B-A3B-EN-DFlash2-B16`: **`806.46 tok/s`** (`EN Code +5.1%`) / **`510.36 tok/s`** (`EN Free JSON +12.0%`).
-  - `VX-P6-EN-DFlash2-B16` (`120B`, `4+1`): **`570.29 tok/s`** (`EN Code +11.2%`, `E[τ] = 13.39`); see [docs/BENCHMARKS.md](BENCHMARKS.md#23-english-specialized-dflash2-b16-drafters-en-dflash2-b16--en-64k--pure-stock-300-w--8775-mhz-ab-verification---lang-guard-auto-en).
+  - `VX-P6-EN-DFlash2-B16` (`120B`, `4+1`): **`570.29 tok/s`** (`EN Code +11.2%`, `E[τ] = 13.39`); see [docs/BENCHMARKS.md](https://github.com/wjsghk7664/VoltaXceed/blob/main/docs/BENCHMARKS.md#23-english-specialized-dflash2-b16-drafters-en-dflash2-b16--en-64k--pure-stock-300-w--8775-mhz-ab-verification---lang-guard-auto-en).
 
 ---
 
